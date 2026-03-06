@@ -5,16 +5,24 @@
 <title>Narcissistic Traits Inventory</title>
 <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/recharts/umd/Recharts.js"></script>
 <style>
-body{font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;margin:0;padding:20px}
-.container{max-width:900px;margin:auto}
-.card{background:white;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;margin:0;padding:20px;color:#111}
+.container{max-width:1000px;margin:auto}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
 .question{margin-bottom:15px}
-.scale button{margin:3px;padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:white;cursor:pointer}
-.scale button.selected{background:#111;color:white}
-button.main{padding:10px 16px;background:#111;color:white;border:none;border-radius:8px;cursor:pointer}
-.result{font-size:18px;font-weight:bold}
+.section-title{margin:0 0 6px 0;font-size:24px}
+.section-sub{margin:0;color:#666;font-size:14px}
+.question-text{font-size:16px;line-height:1.5;margin-bottom:10px}
+.scale button{margin:3px;padding:8px 12px;border-radius:8px;border:1px solid #ccc;background:white;cursor:pointer;min-width:42px}
+.scale button.selected{background:#111;color:white;border-color:#111}
+button.main{padding:12px 18px;background:#111;color:white;border:none;border-radius:10px;cursor:pointer;font-size:15px}
+button.secondary{padding:12px 18px;background:white;color:#111;border:1px solid #ccc;border-radius:10px;cursor:pointer;font-size:15px}
+.result{font-size:20px;font-weight:bold}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#334155;font-size:12px;margin-right:8px}
+.header-row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.meta{color:#555;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:640px){body{padding:12px}.card{padding:16px}.scale button{padding:8px 10px;min-width:38px}}
 </style>
 </head>
 
@@ -24,80 +32,310 @@ button.main{padding:10px 16px;background:#111;color:white;border:none;border-rad
 <script>
 const {useState} = React
 
-const questions=[
-"I feel comfortable taking leadership roles",
-"I enjoy guiding others toward goals",
-"I enjoy receiving praise for my achievements",
-"Recognition motivates me strongly",
-"I believe my ideas are better than most people",
-"I feel confident in my abilities",
-"I feel frustrated when my contributions are overlooked",
-"I expect people to respect my opinions",
-"I enjoy competitive environments",
-"Competition motivates me",
-"Criticism makes me uncomfortable",
-"Negative feedback affects me emotionally",
-"I sometimes question my abilities",
-"I worry about how others evaluate me",
-"I feel discouraged when my efforts are ignored",
-"I sometimes feel undervalued",
-"I try to understand other people's feelings",
-"I consider how my actions affect others",
-"I value mutual respect in relationships",
-"I appreciate supportive partnerships"
+const sections = [
+  {
+    title: "Leadership Confidence",
+    subtitle: "Grandiose profile",
+    questions: [
+      "I feel comfortable taking leadership roles",
+      "I enjoy guiding others toward goals",
+      "I feel confident directing group decisions",
+      "I often feel capable of leading projects",
+      "I enjoy situations where I influence outcomes",
+      "I believe I can inspire others",
+      "I feel capable of handling major responsibilities",
+      "I like having influence in groups",
+      "I often feel I could lead organizations effectively",
+      "I believe my leadership skills are strong"
+    ]
+  },
+  {
+    title: "Desire for Admiration",
+    subtitle: "Grandiose profile",
+    questions: [
+      "I enjoy receiving praise for my achievements",
+      "Recognition motivates me strongly",
+      "I appreciate admiration from others",
+      "I enjoy attention for my accomplishments",
+      "I feel energized when others praise me",
+      "I enjoy environments where my work is noticed",
+      "I appreciate compliments about my abilities",
+      "I enjoy public recognition",
+      "I feel good when people admire my success",
+      "I enjoy positive attention"
+    ]
+  },
+  {
+    title: "Superiority Beliefs",
+    subtitle: "Grandiose profile",
+    questions: [
+      "I often believe my ideas are better than most people's",
+      "I feel confident in my intellectual abilities",
+      "I often think I understand things better than others",
+      "I believe I have exceptional potential",
+      "I often feel highly capable compared to peers",
+      "I feel my abilities stand out",
+      "I believe I can achieve exceptional success",
+      "I often feel intellectually confident",
+      "I feel capable of remarkable accomplishments",
+      "I often feel highly competent"
+    ]
+  },
+  {
+    title: "Entitlement",
+    subtitle: "Grandiose profile",
+    questions: [
+      "I feel frustrated when my contributions are overlooked",
+      "I believe effort deserves recognition",
+      "I expect people to respect my opinions",
+      "I believe hard work should be rewarded",
+      "I feel my time is extremely valuable",
+      "I expect fair treatment from others",
+      "I feel disappointed when my effort is ignored",
+      "I expect acknowledgment for achievements",
+      "I value respect in professional settings",
+      "I believe people should appreciate competence"
+    ]
+  },
+  {
+    title: "Competitiveness",
+    subtitle: "Grandiose profile",
+    questions: [
+      "I enjoy competitive environments",
+      "I like measuring my success against others",
+      "Competition motivates me",
+      "I feel proud when I outperform others",
+      "I strive to achieve more than peers",
+      "I enjoy challenging goals",
+      "I feel driven to succeed",
+      "I often set ambitious goals",
+      "I feel motivated by achievement",
+      "I like striving for excellence"
+    ]
+  },
+  {
+    title: "Sensitivity to Criticism",
+    subtitle: "Vulnerable profile",
+    questions: [
+      "Criticism can feel uncomfortable",
+      "Negative feedback affects me emotionally",
+      "I sometimes feel defensive when criticized",
+      "I dislike being judged harshly",
+      "I sometimes dwell on criticism",
+      "I feel discouraged by negative feedback",
+      "I can become upset when others criticize me",
+      "I sometimes feel misunderstood during criticism",
+      "I feel discouraged when my work is criticized",
+      "I sometimes worry about negative judgments"
+    ]
+  },
+  {
+    title: "Self-Doubt",
+    subtitle: "Vulnerable profile",
+    questions: [
+      "I sometimes question my abilities",
+      "I worry about how others evaluate me",
+      "I sometimes feel insecure about my competence",
+      "I worry about disappointing others",
+      "I sometimes doubt my strengths",
+      "I sometimes feel overlooked",
+      "I sometimes feel underappreciated",
+      "I sometimes worry about my reputation",
+      "I sometimes feel unsure of my value",
+      "I sometimes feel socially insecure"
+    ]
+  },
+  {
+    title: "Recognition Sensitivity",
+    subtitle: "Vulnerable profile",
+    questions: [
+      "I feel discouraged when my efforts are ignored",
+      "I feel disappointed when others overlook my work",
+      "I sometimes feel invisible in groups",
+      "I sometimes feel unrecognized",
+      "I sometimes feel undervalued",
+      "I feel discouraged when others take credit",
+      "I sometimes feel my efforts go unnoticed",
+      "I sometimes feel overlooked professionally",
+      "I sometimes feel people underestimate me",
+      "I sometimes feel ignored in discussions"
+    ]
+  },
+  {
+    title: "Empathy",
+    subtitle: "Protective profile",
+    questions: [
+      "I try to understand other people's feelings",
+      "I consider how my actions affect others",
+      "I listen carefully to other perspectives",
+      "I try to empathize with others",
+      "I care about people's emotions",
+      "I consider others' needs in decisions",
+      "I value compassion in relationships",
+      "I make efforts to support others",
+      "I care when people feel hurt",
+      "I value kindness toward others"
+    ]
+  },
+  {
+    title: "Relationship Orientation",
+    subtitle: "Protective profile",
+    questions: [
+      "I value mutual respect in relationships",
+      "I appreciate supportive partnerships",
+      "I prefer balanced relationships",
+      "I value cooperation with others",
+      "I appreciate honest communication",
+      "I value trust in relationships",
+      "I enjoy supportive teamwork",
+      "I value fairness in relationships",
+      "I appreciate mutual encouragement",
+      "I enjoy respectful discussions"
+    ]
+  },
+  {
+    title: "Status Awareness",
+    subtitle: "Mixed profile",
+    questions: [
+      "I am aware of social status in groups",
+      "I notice when people receive recognition",
+      "I value professional reputation",
+      "I pay attention to influence in groups",
+      "I notice leadership dynamics",
+      "I value respect from peers",
+      "I notice who holds authority",
+      "I value professional recognition",
+      "I notice status differences",
+      "I value influence in organizations"
+    ]
+  },
+  {
+    title: "Achievement Motivation",
+    subtitle: "Mixed profile",
+    questions: [
+      "I set ambitious personal goals",
+      "I enjoy working toward success",
+      "I feel motivated by achievement",
+      "I enjoy striving for excellence",
+      "I pursue meaningful accomplishments",
+      "I feel energized by progress",
+      "I enjoy improving my skills",
+      "I value personal growth",
+      "I enjoy mastering challenges",
+      "I feel motivated by success"
+    ]
+  }
 ]
 
+const flatQuestions = []
+sections.forEach((section, sectionIndex) => {
+  section.questions.forEach((question, questionIndex) => {
+    flatQuestions.push({
+      id: flatQuestions.length,
+      number: flatQuestions.length + 1,
+      sectionIndex,
+      questionIndex,
+      sectionTitle: section.title,
+      sectionSubtitle: section.subtitle,
+      text: question
+    })
+  })
+})
+
+const totalQuestions = flatQuestions.length
+const maxScore = totalQuestions * 5
+
 function App(){
+  const [answers,setAnswers]=useState({})
+  const [showResult,setShowResult]=useState(false)
 
-const [answers,setAnswers]=useState({})
-const [showResult,setShowResult]=useState(false)
+  function select(i,val){
+    setAnswers({...answers,[i]:val})
+  }
 
-function select(i,val){
-setAnswers({...answers,[i]:val})
-}
+  function totalScore(){
+    let t=0
+    for(let i=0;i<totalQuestions;i++){
+      t += Number(answers[i] || 0)
+    }
+    return t
+  }
 
-function totalScore(){
-let t=0
-for(let k in answers){t+=Number(answers[k])}
-return t
-}
+  function answeredCount(){
+    return Object.keys(answers).length
+  }
 
-function level(score){
-if(score<25)return "Low traits"
-if(score<50)return "Mild traits"
-if(score<75)return "Moderate traits"
-return "High traits"
-}
+  function level(score){
+    if(score < 150) return "Low traits"
+    if(score < 300) return "Mild traits"
+    if(score < 450) return "Moderate traits"
+    return "High traits"
+  }
 
-if(showResult){
-const score=totalScore()
-return React.createElement("div",{className:"container"},
-React.createElement("div",{className:"card"},
-React.createElement("h2",null,"Your Results"),
-React.createElement("p",{className:"result"},"Score: "+score),
-React.createElement("p",null,"Level: "+level(score)),
-React.createElement("button",{className:"main",onClick:()=>{setAnswers({});setShowResult(false)}},"Restart")
-))
-}
+  function restart(){
+    setAnswers({})
+    setShowResult(false)
+  }
 
-return React.createElement("div",{className:"container"},
-React.createElement("div",{className:"card"},
-React.createElement("h1",null,"Narcissistic Traits Self‑Reflection Test"),
-React.createElement("p",null,"Rate each statement from 0 (Not true) to 5 (Very true). This tool is for reflection only and not a diagnosis.")),
+  if(showResult){
+    const score=totalScore()
+    return React.createElement("div",{className:"container"},
+      React.createElement("div",{className:"card"},
+        React.createElement("h2",{className:"section-title"},"Your Results"),
+        React.createElement("p",{className:"result"},"Score: "+score+" / "+maxScore),
+        React.createElement("p",null,"Level: "+level(score)),
+        React.createElement("p",{className:"meta"},"You answered "+answeredCount()+" of "+totalQuestions+" questions."),
+        React.createElement("div",{className:"actions"},
+          React.createElement("button",{className:"main",onClick:restart},"Restart"),
+          React.createElement("button",{className:"secondary",onClick:()=>setShowResult(false)},"Back to Questions")
+        )
+      )
+    )
+  }
 
-questions.map((q,i)=>React.createElement("div",{className:"card question",key:i},
-React.createElement("div",null,(i+1)+". "+q),
-React.createElement("div",{className:"scale"},
-[0,1,2,3,4,5].map(n=>React.createElement("button",{
-className:answers[i]===n?"selected":"",
-onClick:()=>select(i,n)
-},n))
-)
-)),
+  return React.createElement("div",{className:"container"},
+    React.createElement("div",{className:"card"},
+      React.createElement("div",{className:"header-row"},
+        React.createElement("div",null,
+          React.createElement("h1",{className:"section-title"},"Narcissistic Traits Self‑Reflection Test"),
+          React.createElement("p",{className:"section-sub"},"Rate each statement from 0 (Not true) to 5 (Very true). This tool is for reflection only and not a diagnosis.")
+        ),
+        React.createElement("div",{className:"meta"},
+          React.createElement("span",{className:"badge"}, totalQuestions + " Questions"),
+          React.createElement("span",{className:"badge"}, answeredCount() + " Answered")
+        )
+      )
+    ),
 
-React.createElement("div",{className:"card"},
-React.createElement("button",{className:"main",onClick:()=>setShowResult(true)},"See Results"))
-)
+    sections.map((section, sectionIndex)=>{
+      const sectionStart = sectionIndex * 10
+      return React.createElement("div",{className:"card",key:section.title},
+        React.createElement("h2",{className:"section-title",style:{fontSize:'22px'}},section.title),
+        React.createElement("p",{className:"section-sub"},section.subtitle),
+        section.questions.map((q,localIndex)=>{
+          const globalIndex = sectionStart + localIndex
+          return React.createElement("div",{className:"question",key:globalIndex},
+            React.createElement("div",{className:"question-text"},(globalIndex+1)+". "+q),
+            React.createElement("div",{className:"scale"},
+              [0,1,2,3,4,5].map(n=>React.createElement("button",{
+                key:n,
+                type:"button",
+                className:answers[globalIndex]===n?"selected":"",
+                onClick:()=>select(globalIndex,n)
+              },n))
+            )
+          )
+        })
+      )
+    }),
+
+    React.createElement("div",{className:"card"},
+      React.createElement("div",{className:"actions"},
+        React.createElement("button",{className:"main",onClick:()=>setShowResult(true)},"See Results"),
+        React.createElement("button",{className:"secondary",onClick:restart},"Clear All")
+      )
+    )
+  )
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App))
