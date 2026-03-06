@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Narcissistic Traits Inventory</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/recharts/umd/Recharts.js"></script>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;margin:0;padding:20px}
+.container{max-width:900px;margin:auto}
+.card{background:white;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+.question{margin-bottom:15px}
+.scale button{margin:3px;padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:white;cursor:pointer}
+.scale button.selected{background:#111;color:white}
+button.main{padding:10px 16px;background:#111;color:white;border:none;border-radius:8px;cursor:pointer}
+.result{font-size:18px;font-weight:bold}
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script>
+const {useState} = React
+
+const questions=[
+"I feel comfortable taking leadership roles",
+"I enjoy guiding others toward goals",
+"I enjoy receiving praise for my achievements",
+"Recognition motivates me strongly",
+"I believe my ideas are better than most people",
+"I feel confident in my abilities",
+"I feel frustrated when my contributions are overlooked",
+"I expect people to respect my opinions",
+"I enjoy competitive environments",
+"Competition motivates me",
+"Criticism makes me uncomfortable",
+"Negative feedback affects me emotionally",
+"I sometimes question my abilities",
+"I worry about how others evaluate me",
+"I feel discouraged when my efforts are ignored",
+"I sometimes feel undervalued",
+"I try to understand other people's feelings",
+"I consider how my actions affect others",
+"I value mutual respect in relationships",
+"I appreciate supportive partnerships"
+]
+
+function App(){
+
+const [answers,setAnswers]=useState({})
+const [showResult,setShowResult]=useState(false)
+
+function select(i,val){
+setAnswers({...answers,[i]:val})
+}
+
+function totalScore(){
+let t=0
+for(let k in answers){t+=Number(answers[k])}
+return t
+}
+
+function level(score){
+if(score<25)return "Low traits"
+if(score<50)return "Mild traits"
+if(score<75)return "Moderate traits"
+return "High traits"
+}
+
+if(showResult){
+const score=totalScore()
+return React.createElement("div",{className:"container"},
+React.createElement("div",{className:"card"},
+React.createElement("h2",null,"Your Results"),
+React.createElement("p",{className:"result"},"Score: "+score),
+React.createElement("p",null,"Level: "+level(score)),
+React.createElement("button",{className:"main",onClick:()=>{setAnswers({});setShowResult(false)}},"Restart")
+))
+}
+
+return React.createElement("div",{className:"container"},
+React.createElement("div",{className:"card"},
+React.createElement("h1",null,"Narcissistic Traits Self‑Reflection Test"),
+React.createElement("p",null,"Rate each statement from 0 (Not true) to 5 (Very true). This tool is for reflection only and not a diagnosis.")),
+
+questions.map((q,i)=>React.createElement("div",{className:"card question",key:i},
+React.createElement("div",null,(i+1)+". "+q),
+React.createElement("div",{className:"scale"},
+[0,1,2,3,4,5].map(n=>React.createElement("button",{
+className:answers[i]===n?"selected":"",
+onClick:()=>select(i,n)
+},n))
+)
+)),
+
+React.createElement("div",{className:"card"},
+React.createElement("button",{className:"main",onClick:()=>setShowResult(true)},"See Results"))
+)
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App))
+</script>
+</body>
+</html>
